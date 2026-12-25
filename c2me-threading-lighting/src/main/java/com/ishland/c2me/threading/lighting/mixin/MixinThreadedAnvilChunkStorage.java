@@ -21,6 +21,7 @@
 
 package com.ishland.c2me.threading.lighting.mixin;
 
+import com.ishland.c2me.base.common.affinity.ThreadAffinity;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.world.ServerChunkLoadingManager;
@@ -54,6 +55,7 @@ public class MixinThreadedAnvilChunkStorage {
                         .setPriority(Thread.NORM_PRIORITY - 1)
                         .setDaemon(true)
                         .setNameFormat(String.format("%s - Light", world.getRegistryKey().getValue().toUnderscoreSeparatedString())) // we can't rename because people depend on this name format for some reason
+                        .setThreadFactory(r -> new Thread(ThreadAffinity.pinned(r)))
                         .build()
         );
     }
