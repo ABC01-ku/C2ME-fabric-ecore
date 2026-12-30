@@ -368,7 +368,7 @@ public class NewChunkHolderVanillaInterface extends ChunkHolder implements IFast
 
     @Override
     public boolean isSavable() {
-        return this.newHolder.getStatus().ordinal() == this.newHolder.getTargetStatus().ordinal() && this.getSavingFuture().isDone();
+        return this.newHolder.getStatus().ordinal() == this.newHolder.getTargetStatus().ordinal() && !this.newHolder.isBusy();
     }
 
     @Override
