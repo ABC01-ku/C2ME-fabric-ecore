@@ -24,6 +24,7 @@ package com.ishland.c2me.base.common.scheduler;
 import com.ishland.flowsched.executor.LockToken;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 public class ScheduledTask<T> extends AbstractPosAwarePrioritizedTask {
@@ -31,6 +32,7 @@ public class ScheduledTask<T> extends AbstractPosAwarePrioritizedTask {
     private final Supplier<CompletableFuture<T>> action;
     private final LockToken[] lockTokens;
     private final CompletableFuture<T> future = new CompletableFuture<>();
+    private final AtomicBoolean released = new AtomicBoolean(false);
 
     public ScheduledTask(long pos, Supplier<CompletableFuture<T>> action, LockToken[] lockTokens) {
         super(pos);
@@ -42,6 +44,17 @@ public class ScheduledTask<T> extends AbstractPosAwarePrioritizedTask {
     public void run(Runnable releaseLocks) {
         action.get().whenComplete((t, throwable) -> {
             releaseLocks.run();
+            doRelease0(t, throwable);
+        });
+    }
+
+    @Override
+    public void propagateException(Throwable t) {
+        doRelease0(null, t);
+    }
+
+    private void doRelease0(T t, Throwable throwable) {
+        if (this.released.compareAndSet(false, true)) {
             if (throwable != null) {
                 future.completeExceptionally(throwable);
             } else {
@@ -54,12 +67,7 @@ public class ScheduledTask<T> extends AbstractPosAwarePrioritizedTask {
                     t1.printStackTrace();
                 }
             }
-        });
-    }
-
-    @Override
-    public void propagateException(Throwable t) {
-        future.completeExceptionally(t);
+        }
     }
 
     @Override
