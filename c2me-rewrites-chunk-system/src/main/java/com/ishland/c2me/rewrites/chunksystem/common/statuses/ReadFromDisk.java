@@ -48,7 +48,7 @@ import com.ishland.flowsched.scheduler.KeyStatusPair;
 import com.ishland.flowsched.util.Assertions;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Completable;
-import io.reactivex.rxjava3.core.CompletableObserver;
+import io.reactivex.rxjava3.core.CompletableEmitter;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import net.minecraft.nbt.NbtCompound;
@@ -187,16 +187,16 @@ public class ReadFromDisk extends NewChunkStatus {
 
     @Override
     public Completable preDowngradeFromThis(ChunkLoadingContext context, Cancellable cancellable) {
-        return Completable.defer(() -> Completable.fromCompletionStage(syncWithLightEngine(context)))
-                .observeOn(Schedulers.from(((IThreadedAnvilChunkStorage) context.tacs()).getMainThreadExecutor()))
-                .andThen((CompletableObserver observer) -> {
+        return Completable
+                .create((CompletableEmitter observer) -> {
                     if (context.holder().getTargetStatus().ordinal() >= this.ordinal()) { // saving cancelled
                         cancellable.cancel();
                         observer.onError(new CancellationException());
                     } else {
                         observer.onComplete();
                     }
-                });
+                })
+                .subscribeOn(Schedulers.from(((IThreadedAnvilChunkStorage) context.tacs()).getMainThreadExecutor()));
     }
 
     @Override
@@ -279,13 +279,6 @@ public class ReadFromDisk extends NewChunkStatus {
                         }
                     });
         }
-    }
-
-    protected CompletionStage<?> syncWithLightEngine(ChunkLoadingContext context) {
-        return ((IThreadedAnvilChunkStorage) context.tacs()).getLightingProvider().enqueue(
-                context.holder().getKey().x(),
-                context.holder().getKey().z()
-        );
     }
 
     @Override
