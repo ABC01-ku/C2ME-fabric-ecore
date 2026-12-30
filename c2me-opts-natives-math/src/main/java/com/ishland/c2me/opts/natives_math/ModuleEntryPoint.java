@@ -25,20 +25,9 @@ import com.ishland.c2me.base.common.config.ConfigSystem;
 
 public class ModuleEntryPoint {
 
-    public static final boolean allowAVX512 = new ConfigSystem.ConfigAccessor()
-            .key("vanillaWorldGenOptimizations.nativeAcceleration.allowAVX512")
-            .comment("""
-                    Enable the use of AVX512 for native acceleration
-                    
-                    Currently, AVX512 implementation is generally slower than AVX2 implementations.
-                    If you ever decide to enable this, make sure you have verified that
-                    AVX512 implementations are faster on your machine.
-                    """)
-            .getBoolean(false, false);
     private static final boolean enabled;
 
     static {
-        System.setProperty("com.ishland.c2me.opts.natives_math.duringGameInit", "true");
         boolean configured = new ConfigSystem.ConfigAccessor()
                 .key("vanillaWorldGenOptimizations.nativeAcceleration.enabled")
                 .comment("""

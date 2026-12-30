@@ -57,10 +57,9 @@ public class NativeLoader {
                 int level = (int) linker.downcallHandle(
                         lookup.find("c2me_natives_get_system_isa").get(),
                         FunctionDescriptor.of(
-                                ValueLayout.JAVA_INT,
-                                ValueLayout.JAVA_BOOLEAN
+                                ValueLayout.JAVA_INT
                         )
-                ).invokeExact(Boolean.getBoolean("com.ishland.c2me.opts.natives_math.duringGameInit") ? ModuleEntryPoint.allowAVX512 : true);
+                ).invokeExact();
                 ISATarget target = (ISATarget) ISATarget.getInstance().getEnumConstants()[level];
                 while (!target.isNativelySupported()) target = (ISATarget) ISATarget.getInstance().getEnumConstants()[target.ordinal() - 1];
                 currentMachineTarget = target;
