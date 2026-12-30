@@ -36,8 +36,8 @@ public enum ISA_x86_64 implements ISATarget {
     ICL_AVX512("_avx512icl", true), // 9
     SPR_AVX512("_avx512spr", true), // 10
     GNR_AVX512("_avx512spr", false), // 11, not implemented
-    DMR_AVX10_2("_avx10_2dmr", true), // 12
-    NVL_AVX10_2("_avx10_2nvl", true), // 13
+    NVL_AVX10_2("_avx10_2nvl", true), // 12
+    DMR_AVX10_2("_avx10_2dmr", true), // 13
     ;
 
     private final String suffix;
