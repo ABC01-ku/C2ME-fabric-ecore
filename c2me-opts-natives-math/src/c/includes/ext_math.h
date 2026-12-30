@@ -976,7 +976,7 @@ noise_perlin_area_unshifted_direct(const uint32_t *restrict table,
                         const float fz0 = zf0[iz], fz1 = zf1[iz], dz = zd[iz];
                         float *restrict out =
                                 output +
-                                ((size_t) (zBase + iz) * region.sizeX + ix) * region.sizeY + yBase;
+                                ((size_t) ix * region.sizeZ + (zBase + iz)) * region.sizeY + yBase;
                         for (uint32_t j = 0; j < count; ++j)
                             NOISE_PERLIN_AREA_Y_STEP(j);
                     }
